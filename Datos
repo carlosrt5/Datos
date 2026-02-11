@@ -1,0 +1,132 @@
+
+# ESTRUCTURA BASE: EL NODO
+
+class Nodo:
+    """
+    Cada nodo es un objeto que reside en una dirección de memoria.
+    Contiene un dato y una referencia (puntero) al siguiente objeto.
+    """
+    def __init__(self, dato):
+        self.dato = dato
+        self.siguiente = None # Referencia al siguiente nodo
+
+
+# 1. LISTA ENLAZADA SIMPLE
+
+class ListaEnlazada:
+    def __init__(self):
+        self.cabeza = None # Puntero inicial
+
+    def insertar_inicio(self, dato):
+        """Complejidad: O(1). No importa el tamaño de la lista."""
+        nuevo = Nodo(dato)
+        nuevo.siguiente = self.cabeza # El nuevo apunta a la antigua cabeza
+        self.cabeza = nuevo # La cabeza ahora es el nuevo nodo
+
+    def insertar_final(self, dato):
+        """Complejidad: O(n). Requiere recorrer toda la lista."""
+        nuevo = Nodo(dato)
+        if not self.cabeza:
+            self.cabeza = nuevo
+            return
+        actual = self.cabeza
+        while actual.siguiente: # Buscamos el nodo que apunta a None
+            actual = actual.siguiente
+        actual.siguiente = nuevo
+
+    def eliminar(self, dato):
+        """Complejidad: O(n). Busca y ajusta referencias."""
+        actual = self.cabeza
+        previo = None
+        while actual and actual.dato != dato:
+            previo = actual
+            actual = actual.siguiente
+        
+        if not actual: return # No se encontró
+        
+        if not previo: # El dato estaba en la cabeza
+            self.cabeza = actual.siguiente
+        else:
+            # "Puenteamos" el nodo actual: el anterior apunta al siguiente
+            previo.siguiente = actual.siguiente
+
+    def recorrer(self):
+        actual = self.cabeza
+        elementos = []
+        while actual:
+            elementos.append(str(actual.dato))
+            actual = actual.siguiente
+        print(" -> ".join(elementos) + " -> None")
+
+
+# 2. PILA (STACK) - LIFO
+
+class Pila:
+    def __init__(self):
+        self.tope = None # Referencia al último en entrar
+
+    def push(self, dato):
+        """O(1): Inserta siempre arriba."""
+        nuevo = Nodo(dato)
+        nuevo.siguiente = self.tope
+        self.tope = nuevo
+
+    def pop(self):
+        """O(1): Remueve el tope."""
+        if not self.tope: return "Pila vacía"
+        valor = self.tope.dato
+        self.tope = self.tope.siguiente
+        return valor
+
+    def peek(self):
+        """O(1): Mira el tope sin borrar."""
+        return self.tope.dato if self.tope else "Pila vacía"
+
+
+# 3. COLA (QUEUE) - FIFO
+
+class Cola:
+    def __init__(self):
+        self.frente = None
+        self.final = None
+
+    def enqueue(self, dato):
+        """O(1): Inserta al final usando el puntero 'final'."""
+        nuevo = Nodo(dato)
+        if not self.final:
+            self.frente = self.final = nuevo
+            return
+        self.final.siguiente = nuevo
+        self.final = nuevo
+
+    def dequeue(self):
+        """O(1): Extrae del frente."""
+        if not self.frente: return "Cola vacía"
+        valor = self.frente.dato
+        self.frente = self.frente.siguiente
+        if not self.frente: self.final = None
+        return valor
+
+
+# PRUEBA DEL PROGRAMA
+
+if __name__ == "__main__":
+    print("--- PRUEBA LISTA ENLAZADA ---")
+    l = ListaEnlazada()
+    l.insertar_inicio(10)
+    l.insertar_final(20)
+    l.insertar_inicio(5)
+    l.recorrer() 
+
+    print("\n--- PRUEBA PILA (Último en entrar, primero en salir) ---")
+    p = Pila()
+    p.push("Plato 1")
+    p.push("Plato 2")
+    print(f"Peek: {p.peek()}")
+    print(f"Pop: {p.pop()}")
+
+    print("\n--- PRUEBA COLA (Primero en entrar, primero en salir) ---")
+    c = Cola()
+    c.enqueue("Persona A")
+    c.enqueue("Persona B")
+    print(f"Dequeue: {c.dequeue()}")
